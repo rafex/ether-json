@@ -39,22 +39,52 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
+/**
+ * Implementación de {@link JsonCodec} basada en Jackson {@link ObjectMapper}.
+ *
+ * <p>Esta clase delega toda la serialización y deserialización JSON al
+ * {@code ObjectMapper} proporcionado, envolviendo las excepciones de Jackson
+ * en {@link JsonCodecException} para mantener una API unificada.</p>
+ */
 public final class JacksonJsonCodec implements JsonCodec {
 
     private final ObjectMapper mapper;
 
+    /**
+     * Crea un codec que utiliza el {@link ObjectMapper} proporcionado.
+     *
+     * @param mapper instancia de Jackson para serializar y deserializar; no puede ser {@code null}
+     * @throws NullPointerException si {@code mapper} es {@code null}
+     */
     public JacksonJsonCodec(final ObjectMapper mapper) {
         this.mapper = Objects.requireNonNull(mapper, "mapper");
     }
 
+    /**
+     * Devuelve una instancia de codec con la configuración por defecto
+     * (módulo JavaTime habilitado, fechas como texto ISO-8601).
+     *
+     * @return codec configurado por defecto
+     */
     public static JacksonJsonCodec defaultCodec() {
         return JsonCodecBuilder.create().build();
     }
 
+    /**
+     * Devuelve el {@link ObjectMapper} interno utilizado por este codec.
+     *
+     * @return instancia del mapper de Jackson
+     */
     public ObjectMapper mapper() {
         return mapper;
     }
 
+    /**
+     * Crea un {@link ObjectMapper} con la configuración por defecto del módulo:
+     * registra {@link JavaTimeModule} y deshabilita la escritura de fechas como timestamps.
+     *
+     * @return ObjectMapper configurado por defecto
+     */
     public static ObjectMapper defaultMapper() {
         final var mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
@@ -62,6 +92,11 @@ public final class JacksonJsonCodec implements JsonCodec {
         return mapper;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws JsonCodecException si ocurre un error durante la serialización
+     */
     @Override
     public String toJson(final Object value) {
         try {
@@ -71,6 +106,11 @@ public final class JacksonJsonCodec implements JsonCodec {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws JsonCodecException si ocurre un error durante la serialización formateada
+     */
     @Override
     public String toPrettyJson(final Object value) {
         try {
@@ -80,6 +120,11 @@ public final class JacksonJsonCodec implements JsonCodec {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws JsonCodecException si ocurre un error durante la serialización
+     */
     @Override
     public byte[] toJsonBytes(final Object value) {
         try {
@@ -89,6 +134,11 @@ public final class JacksonJsonCodec implements JsonCodec {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws JsonCodecException si ocurre un error al escribir en el stream
+     */
     @Override
     public void writeValue(final OutputStream output, final Object value) {
         try {
